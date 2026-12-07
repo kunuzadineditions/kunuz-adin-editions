@@ -143,7 +143,6 @@ function buildEmailHtml(p: {
 
 async function sendBrevoEmail(subject: string, htmlContent: string): Promise<void> {
   const apiKey = process.env.BREVO_API_KEY;
-  console.log("[brevo/webhook] clé présente:", apiKey ? "oui" : "NON", "| débuts:", apiKey ? apiKey.slice(0, 4) : "—");
   if (!apiKey) {
     console.error("[brevo/webhook] BREVO_API_KEY manquante — email non envoyé");
     return;
@@ -155,21 +154,16 @@ async function sendBrevoEmail(subject: string, htmlContent: string): Promise<voi
     subject,
     htmlContent,
   };
-  console.log("[brevo/webhook] envoi vers Brevo, sujet:", subject);
-
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method:  "POST",
     headers: { "Content-Type": "application/json", "api-key": apiKey },
     body: JSON.stringify(payload),
   });
 
-  const responseText = await res.text().catch(() => "(corps illisible)");
-  console.log("[brevo/webhook] status HTTP:", res.status);
-  console.log("[brevo/webhook] corps réponse:", responseText);
-  if (!res.ok) {
-    console.error("[brevo/webhook] ÉCHEC envoi — status:", res.status, "| réponse:", responseText);
+  if (res.ok) {
+    console.log("[brevo/webhook] email envoyé — status HTTP:", res.status);
   } else {
-    console.log("[brevo/webhook] email envoyé avec succès :", subject);
+    console.error("[brevo/webhook] échec envoi — status HTTP:", res.status);
   }
 }
 
