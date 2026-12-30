@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 type Access = "public" | "preview" | "challenge" | "hidden";
-type Env = { LES_SOURCES_PUBLIC?: string; LES_SOURCES_PREVIEW_PASSWORD?: string };
+type Env = Readonly<Record<string, string | undefined>>;
 
 export function sourcesAccess(authorization: string | null, env: Env): Access {
   if (env.LES_SOURCES_PUBLIC === "true") return "public";
