@@ -1,5 +1,5 @@
-// Stable edition paths: never reassign these identifiers to another edition.
-export const EDITION_PATH = "/les-sources/ramadan-1448";
+// Permanent thematic paths. Preserve existing QR destinations when new editions appear.
+export const EDITION_PATH = "/les-sources/ramadan";
 export const EDITION_ISBN = "9782489151022";
 export const chapters = [
   {
