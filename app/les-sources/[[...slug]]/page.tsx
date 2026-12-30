@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { chapters, EDITION_PATH, EDITION_ISBN, chapterHref, referencesHref } from "@/lib/les-sources-ramadan";
 
 // This route is an editorial preview. Do not merge until the public material
 // has been approved and the production URLs tested. No paid material is bundled here.
 export const metadata: Metadata = {
-  title: "LES SOURCES — Ramadan 1448",
+  title: "LES SOURCES — Ramadan",
   description: "Le compagnon numérique du livret Ramadan — L’école du croyant.",
   robots: { index: false, follow: false },
 };
@@ -15,9 +15,9 @@ type Props = { params: Promise<{ slug?: string[] }> };
 export function generateStaticParams() {
   return [
     { slug: [] },
-    { slug: ["ramadan-1448"] },
-    ...chapters.map(({ id }) => ({ slug: ["ramadan-1448", id] })),
-    { slug: ["ramadan-1448", "references"] },
+    { slug: ["ramadan"] },
+    ...chapters.map(({ id }) => ({ slug: ["ramadan", id] })),
+    { slug: ["ramadan", "references"] },
   ];
 }
 
@@ -40,17 +40,19 @@ function Title({ children, description }: { children: React.ReactNode; descripti
 
 export default async function SourcesPage({ params }: Props) {
   const { slug = [] } = await params;
-  if (slug.length > 2 || (slug.length && slug[0] !== "ramadan-1448")) notFound();
+  if (slug.length > 2 || (slug.length && !["ramadan", "ramadan-1448"].includes(slug[0]))) notFound();
   const sub = slug[1];
   const chapter = chapters.find((item) => item.id === sub);
   if (sub && sub !== "references" && !chapter) notFound();
+  // Preserve any links to the initial development path without advertising a year.
+  if (slug[0] === "ramadan-1448") permanentRedirect(sub ? `${EDITION_PATH}/${sub}` : EDITION_PATH);
 
   return <section className="max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-16">
     {slug.length === 0 ? <>
       <Title description="Retrouve les parcours numériques associés aux ouvrages de Kunuz Adin Éditions.">Les compagnons de lecture</Title>
       <PreviewNotice />
       <Link href={EDITION_PATH} className={cardStyle}>
-        <p className="text-gold text-sm">Ramadan 1448 / 2027</p>
+        <p className="text-gold text-sm">Ramadan</p>
         <h2 className="font-display text-3xl">L’école du croyant</h2>
         <p className="text-text-secondary">Les 14 chapitres du livret, leurs références et leurs prolongements.</p>
         <span className="text-gold group-hover:text-gold-light">Accéder au parcours →</span>
@@ -73,7 +75,7 @@ export default async function SourcesPage({ params }: Props) {
         </li>)}
       </ol>
       <Link href={referencesHref} className={linkStyle + " mt-8"}>Consulter les références</Link>
-      <p className="text-xs text-text-secondary mt-6">ISBN {EDITION_ISBN} · Édition 1448 / 2027</p>
+      <p className="text-xs text-text-secondary mt-6">Livret : ISBN {EDITION_ISBN}</p>
     </> : sub === "references" ? <>
       <Link href={EDITION_PATH} className={linkStyle + " mb-5"}>← Sommaire</Link>
       <Title description="Repères bibliographiques du parcours, en attente de la vérification éditoriale complète.">Références</Title>
