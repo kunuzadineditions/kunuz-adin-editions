@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { sourcesAccess } from "@/lib/les-sources-preview";
+
+export const dynamic = "force-dynamic";
 
 const ROOT = "/les-sources";
 const RAMADAN = ROOT + "/ramadan-1448";
@@ -29,15 +33,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export function generateStaticParams() {
-  return [
-    { chemin: [] },
-    { chemin: ["ramadan-1448"] },
-    { chemin: ["ramadan-1448", "references"] },
-    ...modules.map(([id]) => ({ chemin: ["ramadan-1448", id] })),
-  ];
-}
-
 const linkStyle = "inline-flex min-h-11 items-center gap-2 text-gold hover:text-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold";
 
 function PreviewNotice() {
@@ -45,6 +40,9 @@ function PreviewNotice() {
 }
 
 export default async function SourcesPage({ params }: PageProps) {
+  const authorization = (await headers()).get("authorization");
+  const access = sourcesAccess(authorization, process.env);
+  if (access !== "public" && access !== "preview") notFound();
   const { chemin = [] } = await params;
   if (chemin.length > 2 || (chemin.length > 0 && chemin[0] !== "ramadan-1448")) notFound();
   const id = chemin[1];
